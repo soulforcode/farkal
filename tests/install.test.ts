@@ -49,15 +49,16 @@ async function unpack(newFiles: Record<string, string>, old: Record<string, stri
   return out;
 }
 
-const run = (file: string, args: string[]) =>
+const run = (file: string, args: string[], env = process.env) =>
   new Promise<{ code: number; out: string }>((resolve) => {
-    const child = execFile(file, args, { encoding: 'utf8' }, (e, stdout, stderr) =>
+    const child = execFile(file, args, { encoding: 'utf8', env }, (e, stdout, stderr) =>
       resolve({ code: e ? Number(e.code) : 0, out: stdout + stderr }),
     );
     // KUR.cmd sonunda tuş bekler; girdi kapalıysa beklemeden çıkar.
     child.stdin!.end();
   });
-const install = (pack: string, target: string) => run('cmd.exe', ['/d', '/c', 'call', join(pack, 'KUR.cmd'), '-Folder', target, '-Yes']);
+const install = (pack: string, target: string, env?: NodeJS.ProcessEnv) =>
+  run('cmd.exe', ['/d', '/c', 'call', join(pack, 'KUR.cmd'), '-Folder', target, '-Yes'], env);
 
 const OLD = { 'a.dll': 'eski a', 'alt/çekirdek [x64].dll': 'eski ç', 'ayar.ini': 'bana ait' };
 const NEW = { 'a.dll': 'yeni a', 'alt/çekirdek [x64].dll': 'yeni ç', 'yeni/şarkı.dll': 'yepyeni' };
@@ -69,6 +70,22 @@ describe.runIf(process.platform === 'win32').concurrent('KUR.cmd', { timeout: 30
     const r = await install(await unpack(NEW, OLD), target);
     expect(r.code, r.out).toBe(0);
     expect(tree(target)).toEqual({ ...OLD, ...NEW, 'YEDEK/a.dll': 'eski a', 'YEDEK/alt/çekirdek [x64].dll': 'eski ç' });
+  });
+
+  it('PowerShell 7 penceresinden açılınca da kurar', async () => {
+    // PowerShell 7 kendi modül yolunu bırakır; Windows PowerShell o modülleri açamaz ve Get-FileHash gibi komutları bulamaz.
+    const modules = temp();
+    write(modules, {
+      'Microsoft.PowerShell.Utility/Microsoft.PowerShell.Utility.psd1':
+        "@{ GUID='1DA87E53-152B-403E-98DC-74D7B4D63D59'; ModuleVersion='7.0.0.0'; CompatiblePSEditions=@('Core'); CmdletsToExport=@('Get-FileHash','ConvertFrom-Json','Write-Host','Get-Date','New-Object'); NestedModules=@('Microsoft.PowerShell.Commands.Utility.dll') }",
+    });
+    const target = temp();
+    write(target, OLD);
+    // Vitest değişken adını büyük harfle tutabilir; ikisi birden kalırsa Windows eskisini kullanır.
+    const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => name.toLowerCase() !== 'psmodulepath'));
+    const r = await install(await unpack(NEW, OLD), target, { ...env, PSModulePath: `${modules};${process.env.PSModulePath}` });
+    expect(r.code, r.out).toBe(0);
+    expect(tree(target)).toMatchObject(NEW);
   });
 
   it('programın yüklediği DLL varsa hiçbir şeyi değiştirmez', async () => {
