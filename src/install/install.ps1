@@ -14,7 +14,12 @@ function Stop-Install([string]$message) {
     exit 1
 }
 
-function Get-Sha256([string]$path) { (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() }
+# Not Get-FileHash: Windows PowerShell cannot find it when started from a PowerShell 7 window.
+$sha256 = [Security.Cryptography.SHA256]::Create()
+function Get-Sha256([string]$path) {
+    $stream = [IO.File]::OpenRead($path)
+    try { [BitConverter]::ToString($sha256.ComputeHash($stream)).Replace('-', '').ToLowerInvariant() } finally { $stream.Close() }
+}
 
 # --- Choose the folder ---
 if (-not $Folder) {
