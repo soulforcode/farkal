@@ -1,0 +1,27 @@
+{
+  "name": "farkal",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "İki klasörün yalnızca farkını tarayıcıdan tarayıcıya aktarır.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "test": "vitest run",
+    "test:e2e": "node e2e/run.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@noble/curves": "^2.5.2",
+    "hash-wasm": "^4.13.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2",
+    "ws": "^8.23.4"
+  }
+}

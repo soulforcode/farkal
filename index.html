@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Metinler src/i18n içindedir; buradakiler sayfa çalışmadan önce görünür. -->
+    <meta name="description" content="Compares two people’s folders and sends only the files that differ, straight from browser to browser." />
+    <title>FarkAl – download only what changed</title>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="./"><img src="./icon.svg" alt="" width="28" height="28" />FarkAl</a>
+      <div class="top-tools">
+        <button type="button" class="quiet" id="about-open"></button>
+        <select id="language"></select>
+      </div>
+    </header>
+    <main id="app"><noscript>This site needs JavaScript.</noscript></main>
+    <dialog id="about" aria-labelledby="about-title"></dialog>
+  </body>
+</html>
